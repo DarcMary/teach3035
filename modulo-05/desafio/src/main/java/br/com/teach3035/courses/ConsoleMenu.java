@@ -37,6 +37,7 @@ class ConsoleMenu {
                         6. Buscar curso por nome
                         7. Realizar matrícula
                         8. Listar matrículas
+                        9. Relatório de engajamento
                         0. Sair""");
                 try {
                     switch (read(input, "Opção")) {
@@ -52,6 +53,7 @@ class ConsoleMenu {
                         case "7" -> enroll(input);
                         case "8" -> show(enrollments.listDetails(), row -> System.out.printf("%s | %s | %s%n",
                                 row.studentName(), row.courseName(), row.enrollmentDate()));
+                        case "9" -> showEngagementReport();
                         default -> System.out.println("Opção inválida.");
                     }
                 } catch (EndOfInput ex) {
@@ -103,6 +105,17 @@ class ConsoleMenu {
                 .orElseThrow(() -> new IllegalArgumentException("Curso não encontrado."));
         enrollments.save(new Enrollment(student, course, LocalDate.now()));
         System.out.println("Matrícula realizada.");
+    }
+
+    private void showEngagementReport() {
+        LocalDate today = LocalDate.now();
+        show(courses.findEngagement(today.minusDays(29), today), row -> {
+            String averageAge = row.getAverageAge() == null
+                    ? "sem matrículas"
+                    : String.format(Locale.forLanguageTag("pt-BR"), "%.2f anos", row.getAverageAge());
+            System.out.printf("%s | Alunos: %d | Média de idade: %s | Matrículas nos últimos 30 dias: %d%n",
+                    row.getCourseName(), row.getTotalStudents(), averageAge, row.getRecentEnrollments());
+        });
     }
 
     private String read(Scanner input, String label) {

@@ -4,6 +4,10 @@ Aplicação Java de console para cadastrar, listar e consultar alunos e cursos, 
 
 Cada matrícula tem duas relações JPA `ManyToOne`, uma com o aluno e outra com o curso. O banco impede duas matrículas do mesmo aluno no mesmo curso. A data da matrícula é preenchida no cadastro.
 
+## Relatório de engajamento
+
+A opção 9 mostra, por curso, o total de alunos matriculados, a média das idades em anos completos e o número de matrículas nos últimos 30 dias, incluindo hoje. Cursos sem matrículas aparecem com totais zerados e sem média de idade.
+
 ## Executar
 
 Instale Java 21, Maven e Docker com Compose. Execute os comandos na pasta deste projeto.
