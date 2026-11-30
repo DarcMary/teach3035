@@ -1,14 +1,19 @@
-package br.com.teach3035.courses;
+package br.com.teach3035.courses.repository;
 
 import java.time.LocalDate;
-import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import br.com.teach3035.courses.model.Course;
+
 public interface CourseRepository extends JpaRepository<Course, Long> {
-    List<Course> findByNameContainingIgnoreCaseOrderByName(String name);
+    Page<Course> findByNameContainingIgnoreCase(String name, Pageable pageable);
+
+    boolean existsByNameIgnoreCase(String name);
 
     @Query(value = """
             select c.name as "courseName",
@@ -21,7 +26,8 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             left join students s on s.id = e.student_id
             group by c.id, c.name
             order by c.name, c.id
-            """, nativeQuery = true)
-    List<CourseEngagement> findEngagement(@Param("startDate") LocalDate startDate,
-                                          @Param("reportDate") LocalDate reportDate);
+            """, countQuery = "select count(*) from courses", nativeQuery = true)
+    Page<CourseEngagement> findEngagement(@Param("startDate") LocalDate startDate,
+                                          @Param("reportDate") LocalDate reportDate,
+                                          Pageable pageable);
 }

@@ -1,4 +1,4 @@
-package br.com.teach3035.courses;
+package br.com.teach3035.courses.model;
 
 import java.time.LocalDate;
 
@@ -30,4 +30,6 @@ public class Enrollment {
         this.course = course;
         this.enrollmentDate = enrollmentDate;
     }
+
+    public Long getId() { return id; }
 }

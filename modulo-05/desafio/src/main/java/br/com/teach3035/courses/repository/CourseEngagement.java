@@ -1,4 +1,4 @@
-package br.com.teach3035.courses;
+package br.com.teach3035.courses.repository;
 
 import java.math.BigDecimal;
 
