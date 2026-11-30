@@ -1,2 +1,19 @@
 .worktrees/
 .DS_Store
+
+# Agentes de IA / IA generativa
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.agents/
+.codex/
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.gemini/
+.aider*
+.github/copilot-instructions.md
+.mcp.json

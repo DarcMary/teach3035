@@ -12,4 +12,6 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
             order by e.enrollmentDate desc, e.id desc
             """)
     List<EnrollmentDetails> listDetails();
+
+    boolean existsByStudentAndCourse(Student student, Course course);
 }

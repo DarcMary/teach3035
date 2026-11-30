@@ -7,9 +7,11 @@ import java.util.Locale;
 import java.util.Scanner;
 import java.util.function.Consumer;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.TransactionException;
 
 @Component
 class ConsoleMenu {
@@ -65,7 +67,9 @@ class ConsoleMenu {
                 } catch (IllegalArgumentException ex) {
                     System.out.println(ex.getMessage());
                 } catch (DataIntegrityViolationException ex) {
-                    System.out.println("Não foi possível salvar. Verifique se o e-mail ou a matrícula já existe.");
+                    System.out.println("Não foi possível salvar: os dados violam uma restrição do banco.");
+                } catch (DataAccessException | TransactionException ex) {
+                    System.out.println("Falha ao acessar o banco de dados. Verifique a conexão e tente novamente.");
                 }
             }
         }
@@ -76,6 +80,9 @@ class ConsoleMenu {
         String email = required(input, "E-mail", 255).toLowerCase(Locale.ROOT);
         if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
             throw new IllegalArgumentException("Informe um e-mail válido.");
+        }
+        if (students.existsByEmailIgnoreCase(email)) {
+            throw new IllegalArgumentException("Já existe um aluno com esse e-mail.");
         }
         LocalDate birthDate = LocalDate.parse(read(input, "Nascimento (AAAA-MM-DD)"));
         if (birthDate.getYear() < 1 || birthDate.isAfter(LocalDate.now())) {
@@ -103,6 +110,9 @@ class ConsoleMenu {
         long courseId = Long.parseLong(read(input, "ID do curso"));
         Course course = courses.findById(courseId)
                 .orElseThrow(() -> new IllegalArgumentException("Curso não encontrado."));
+        if (enrollments.existsByStudentAndCourse(student, course)) {
+            throw new IllegalArgumentException("Esse aluno já está matriculado nesse curso.");
+        }
         enrollments.save(new Enrollment(student, course, LocalDate.now()));
         System.out.println("Matrícula realizada.");
     }

@@ -29,6 +29,8 @@ class PersistenceTest {
 
         assertThat(students.findByEmailIgnoreCase("ANA@EXAMPLE.ORG")).contains(student);
         assertThat(courses.findByNameContainingIgnoreCaseOrderByName("JAVA")).containsExactly(course);
+        assertThat(students.existsByEmailIgnoreCase("ANA@EXAMPLE.ORG")).isTrue();
+        assertThat(students.existsByEmailIgnoreCase("leo@example.org")).isFalse();
     }
 
     @Test
@@ -36,7 +38,9 @@ class PersistenceTest {
         var student = students.save(new Student("Ana", "ana@example.org", LocalDate.of(2000, 1, 1)));
         var course = courses.save(new Course("Java", "Introdução à linguagem", 40));
         var date = LocalDate.of(2026, 1, 1);
+        assertThat(enrollments.existsByStudentAndCourse(student, course)).isFalse();
         enrollments.saveAndFlush(new Enrollment(student, course, date));
+        assertThat(enrollments.existsByStudentAndCourse(student, course)).isTrue();
 
         assertThat(enrollments.listDetails()).containsExactly(new EnrollmentDetails("Ana", "Java", date));
         assertThatThrownBy(() -> enrollments.saveAndFlush(new Enrollment(student, course, date)))
